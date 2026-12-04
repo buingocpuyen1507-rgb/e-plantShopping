@@ -7,29 +7,52 @@ const CartItem = ({ onContinueShopping }) => {
   const cart = useSelector(state => state.cart.items);
   const dispatch = useDispatch();
 
+  // Turn a price like "$15" into the number 15
+  const getPrice = (cost) => {
+    return parseFloat(cost.substring(1));
+  };
+
   // Calculate total amount for all products in the cart
   const calculateTotalAmount = () => {
- 
+    let total = 0;
+    for (let i = 0; i < cart.length; i++) {
+      total = total + getPrice(cart[i].cost) * cart[i].quantity;
+    }
+    return total;
   };
 
+  // Go back to the product listing page
   const handleContinueShopping = (e) => {
-   
+    onContinueShopping(e);
   };
 
+  // Checkout is not built yet
+  const handleCheckoutShopping = (e) => {
+    alert('Coming Soon');
+  };
 
-
+  // Add one more of this plant
   const handleIncrement = (item) => {
+    dispatch(updateQuantity({ name: item.name, quantity: item.quantity + 1 }));
   };
 
+  // Remove one of this plant. If the quantity reaches 0, remove it from the cart.
   const handleDecrement = (item) => {
-   
+    if (item.quantity > 1) {
+      dispatch(updateQuantity({ name: item.name, quantity: item.quantity - 1 }));
+    } else {
+      dispatch(removeItem(item.name));
+    }
   };
 
+  // Delete this plant from the cart
   const handleRemove = (item) => {
+    dispatch(removeItem(item.name));
   };
 
   // Calculate total cost based on quantity for an item
   const calculateTotalCost = (item) => {
+    return getPrice(item.cost) * item.quantity;
   };
 
   return (
@@ -57,12 +80,10 @@ const CartItem = ({ onContinueShopping }) => {
       <div className="continue_shopping_btn">
         <button className="get-started-button" onClick={(e) => handleContinueShopping(e)}>Continue Shopping</button>
         <br />
-        <button className="get-started-button1">Checkout</button>
+        <button className="get-started-button1" onClick={(e) => handleCheckoutShopping(e)}>Checkout</button>
       </div>
     </div>
   );
 };
 
 export default CartItem;
-
-
